@@ -37,6 +37,17 @@ void main() {
     ]);
   });
 
+  test('atualizar limpa o erro da última gravação', () async {
+    final repository = FakePlantsRepository([
+      () async => PlantsSnapshot([plant()]),
+    ])..saveFailure = networkFailure;
+    final vm = PlantsViewModel(repository, FakePhotos(), 'a');
+    await vm.water(plant());
+    expect(vm.actionError, networkFailure.message);
+    await vm.load();
+    expect(vm.actionError, isNull);
+  });
+
   test('resposta antiga não sobrescreve a mais recente', () async {
     final slow = Completer<PlantsSnapshot>();
     final vm = PlantsViewModel(

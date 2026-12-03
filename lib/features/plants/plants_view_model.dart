@@ -30,6 +30,7 @@ class PlantsViewModel extends ChangeNotifier {
 
   Future<void> load() async {
     final request = ++_request;
+    actionError = null;
     state = const UiLoading();
     _notify();
     UiState<PlantsSnapshot> next;
