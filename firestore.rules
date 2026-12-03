@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /plants/{plantId} {
+      function owns(data) {
+        return request.auth != null && data.ownerId == request.auth.uid;
+      }
+
+      function validPlant(data) {
+        return data.keys().hasOnly(
+              ['ownerId', 'name', 'outdoor', 'intervalDays', 'lastWatered'])
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 60
+          && data.outdoor is bool
+          && data.intervalDays is int
+          && data.intervalDays >= 1 && data.intervalDays <= 90
+          && data.lastWatered is timestamp;
+      }
+
+      allow read, delete: if owns(resource.data);
+      allow create: if owns(request.resource.data)
+        && validPlant(request.resource.data);
+      allow update: if owns(resource.data) && owns(request.resource.data)
+        && validPlant(request.resource.data);
+    }
+  }
+}
