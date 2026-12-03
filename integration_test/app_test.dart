@@ -17,6 +17,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
+  // O texto também existe no campo do formulário; só conta o item da lista,
+  // e só depois que o formulário terminou de fechar.
+  Future<Finder> savedItem(WidgetTester tester, String name) async {
+    final field = find.byKey(const Key('name'));
+    for (var i = 0; i < 100 && field.evaluate().isNotEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(field, findsNothing);
+    final item = find.widgetWithText(ListTile, name);
+    await waitFor(tester, item);
+    return item;
+  }
+
   testWidgets('cadastra, cria, edita, remove e sai', (tester) async {
     expect(AppConfig.useEmulator, isTrue, reason: 'Nunca rodar em produção');
     final dependencies = await buildDependencies();
@@ -37,13 +50,13 @@ void main() {
     await waitFor(tester, find.byKey(const Key('name')));
     await tester.enterText(find.byKey(const Key('name')), 'E2E Samambaia');
     await tester.tap(find.byKey(const Key('save')));
-    await waitFor(tester, find.text('E2E Samambaia'));
+    final created = await savedItem(tester, 'E2E Samambaia');
 
-    await tester.tap(find.text('E2E Samambaia'));
+    await tester.tap(created);
     await waitFor(tester, find.byKey(const Key('name')));
     await tester.enterText(find.byKey(const Key('name')), 'E2E Hera');
     await tester.tap(find.byKey(const Key('save')));
-    await waitFor(tester, find.text('E2E Hera'));
+    await savedItem(tester, 'E2E Hera');
 
     await tester.tap(find.byTooltip('Remover'));
     await waitFor(tester, find.byKey(const Key('confirmDelete')));

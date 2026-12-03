@@ -48,7 +48,7 @@ e os valores `FB_API_KEY`, `FB_APP_ID`, `FB_SENDER_ID` e `FB_PROJECT_ID`.
 Com Flutter 3.50.1:
 
     flutter pub get
-    dart format --output=none --set-exit-if-changed .
+    dart format --output=none --set-exit-if-changed lib test integration_test
     flutter analyze
     flutter test
     flutter test integration_test/app_test.dart -d <emulador>
